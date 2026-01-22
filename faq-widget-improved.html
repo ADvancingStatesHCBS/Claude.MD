@@ -1,0 +1,510 @@
+<div id="faq" style="position: absolute; margin-top: -90px;"></div>
+
+<style>
+    /* --- VARIABLES --- */
+    :root {
+        --faq-sidebar-bg: #006273;
+        --faq-tan-bg: #ffffff;
+        --faq-active-bg: #ffffff;
+        --faq-active-text: #006273;
+        --faq-text-muted: rgba(255,255,255,0.7);
+        --faq-card-bg: #ffffff;
+        --faq-accent-green: #318332;
+        --faq-text-dark: #404041;
+        --faq-border-color: #cbd5e1;
+    }
+
+    /* --- RESET --- */
+    .full-width-section {
+        padding: 0 !important; margin: 0 !important;
+        max-width: 100% !important; width: 100% !important;
+    }
+
+    .faq-wrapper {
+        display: grid;
+        grid-template-columns: minmax(280px, 350px) 1fr;
+        width: 100%;
+        height: 75vh;
+        min-height: 600px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background-color: var(--faq-tan-bg);
+        overflow: hidden;
+    }
+
+    /* --- SIDEBAR --- */
+    .faq-sidebar {
+        padding: 130px 40px 80px 40px;
+        background-color: var(--faq-sidebar-bg);
+        color: white;
+        display: flex;
+        flex-direction: column;
+        z-index: 20;
+    }
+
+    .faq-header h1 {
+        font-size: clamp(32px, 5vw, 48px);
+        font-weight: 800;
+        margin: 0 0 15px 0;
+        color: white;
+        line-height: 1;
+        letter-spacing: -1px;
+    }
+
+    .faq-header p {
+        font-size: 15px;
+        color: var(--faq-text-muted);
+        line-height: 1.6;
+        margin-bottom: 45px;
+    }
+
+    .category-menu { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+
+    .category-btn {
+        width: 100%;
+        text-align: left;
+        padding: 18px 25px;
+        font-size: 15px;
+        font-weight: 600;
+        border: none;
+        border-radius: 50px;
+        background: transparent;
+        color: var(--faq-text-muted);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .category-btn:hover {
+        background: rgba(255,255,255,0.1);
+        color: white;
+        padding-left: 30px;
+    }
+
+    .category-btn.active {
+        background: var(--faq-active-bg);
+        color: var(--faq-active-text);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        font-weight: 800;
+    }
+
+    .arrow svg { width: 18px; height: 18px; fill: currentColor; }
+
+    /* --- CONTENT AREA --- */
+    .faq-content-area {
+        position: relative;
+        height: 100%;
+        background-color: var(--faq-tan-bg);
+        overflow: hidden;
+    }
+
+    /* --- SCROLL VIEW --- */
+    .faq-scroll-view {
+        height: 100%;
+        width: 100%;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .cards-wrapper {
+        padding: 0;
+        position: relative;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding-top: 50vh;
+        padding-bottom: 60vh;
+        box-sizing: border-box;
+    }
+
+    /* --- THE CARD --- */
+    .faq-card {
+        background: var(--faq-card-bg);
+        border-radius: 16px;
+        padding: 40px;
+        margin-bottom: 60px;
+        width: 100%;
+        max-width: 800px;
+        position: relative;
+        border: 2px solid var(--faq-border-color);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        opacity: 0.4;
+        filter: blur(2px);
+        transform: scale(0.95);
+        transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        cursor: pointer;
+        pointer-events: none;
+    }
+
+    .faq-card.is-focused {
+        opacity: 1;
+        filter: blur(0);
+        transform: scale(1);
+        border-color: var(--faq-sidebar-bg);
+        box-shadow: 0 20px 60px rgba(0, 98, 115, 0.15);
+        pointer-events: auto;
+        cursor: default;
+    }
+
+    .faq-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; width: 6px; height: 100%;
+        background-color: transparent;
+        transition: background-color 0.3s ease;
+        border-top-left-radius: 12px;
+        border-bottom-left-radius: 12px;
+    }
+    .faq-card.is-focused::before {
+        background-color: var(--faq-accent-green);
+    }
+
+    .faq-card h3 {
+        color: var(--faq-sidebar-bg);
+        font-size: 22px;
+        font-weight: 800;
+        margin: 0 0 15px 0;
+    }
+
+    .faq-card div {
+        color: var(--faq-text-dark);
+        font-size: 16px;
+        line-height: 1.7;
+    }
+
+    .faq-card a { color: var(--faq-accent-green); font-weight: 700; text-decoration: none; }
+    .faq-card ul { margin-top: 10px; padding-left: 20px; }
+    .faq-card li { margin-bottom: 8px; }
+
+    /* --- STATIC LABEL --- */
+    .category-indicator {
+        position: absolute;
+        top: 30px;
+        left: 60px;
+        z-index: 100;
+        font-size: 12px;
+        font-weight: 800;
+        text-transform: uppercase;
+        color: var(--faq-accent-green);
+        letter-spacing: 1.5px;
+        background: white;
+        padding: 10px 20px;
+        border-radius: 20px;
+        border: 1px solid var(--faq-border-color);
+        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    @media (max-width: 900px) {
+        .faq-wrapper { grid-template-columns: 1fr; height: auto; overflow: auto; display: block; }
+        .faq-sidebar { padding: 60px 5%; width: 100%; box-sizing: border-box; }
+        .faq-content-area { height: auto; overflow: visible; }
+        .faq-scroll-view { overflow: visible; }
+        .cards-wrapper { padding: 40px 5%; height: auto; display: block; padding-top: 20px; padding-bottom: 20px; }
+        .faq-card { opacity: 1; filter: blur(0); transform: none; margin-bottom: 20px; pointer-events: auto; max-width: 100%; }
+        .category-indicator { position: relative; top: 0; left: 0; margin: 20px 5%; display: inline-block; }
+    }
+</style>
+
+<div class="faq-wrapper" id="faqWidgetWrapper">
+    <aside class="faq-sidebar">
+        <div class="faq-header">
+            <h1>FAQ</h1>
+            <p>Everything you need to know about the meeting.</p>
+        </div>
+        <ul class="category-menu">
+            <li><button class="category-btn active" data-target="general">General Questions <span class="arrow"><svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg></span></button></li>
+            <li><button class="category-btn" data-target="registration">Registration & Payment <span class="arrow"><svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg></span></button></li>
+            <li><button class="category-btn" data-target="health">Health & Safety <span class="arrow"><svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg></span></button></li>
+            <li><button class="category-btn" data-target="travel">Travel & Venue <span class="arrow"><svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg></span></button></li>
+        </ul>
+    </aside>
+
+    <main class="faq-content-area">
+        <div id="categoryTitle" class="category-indicator">General Questions</div>
+
+        <div id="scrollContainer" class="faq-scroll-view">
+            <div class="cards-wrapper" id="cardContainer">
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+(function() {
+    'use strict';
+
+    const faqData = {
+        general: [
+            { q: "What is the Spring Membership Meeting?", a: "The Spring Meeting is an opportunity for you to engage with state aging and disabilities directors, Medicaid LTSS directors, federal officials, and other key service delivery partners who will share promising practices, present unique program ideas, and participate in problem-solving sessions with peer state agencies. Your participation in this robust meeting is invaluable to help other states develop their work in the upcoming year." },
+            { q: "Who should attend and why?", a: "ADvancing States members and partnering sponsors are encouraged to attend." },
+            { q: "What if I am not able to attend in-person?", a: "Please reach out to <a href='mailto:info@advancingstates.org'>info@advancingstates.org</a> for assistance." },
+            { q: "Are meals included?", a: "Yes! Conference meals include:<ul><li><strong>Monday, April 27:</strong> Lunch at the conference venue; dinner off-site</li><li><strong>Tuesday, April 28:</strong> Breakfast and lunch at the hotel; dinner off-site</li><li><strong>Wednesday, April 29:</strong> Breakfast and lunch at the hotel</li></ul>" },
+            { q: "How can I indicate dietary restrictions or request special meal accommodations?", a: "Vegetarian and vegan options will be provided at all conference meals; however, quantities will be limited. To ensure we can accommodate your dietary needs, please indicate any restrictions on your registration form. For questions or additional support, contact <a href='mailto:info@advancingstates.org'>info@advancingstates.org</a>." },
+            { q: "I requested a special meal. Who should I see about this?", a: "Please visit the registration help desk at the Minneapolis Marriott City Center, and one of our staff members will be happy to assist." },
+            { q: "Will I be able to select or register for sessions?", a: "All sessions are open to registered attendees unless otherwise noted in the agenda; no advance registration for specific sessions is required." },
+            { q: "What is the recommended dress code?", a: "We suggest business casual attire." },
+            { q: "I am a speaker with questions about my presentation. Who should I talk to?", a: "Please visit the registration help desk at the Minneapolis Marriott City Center, and one of our staff members will be able to assist." }
+        ],
+        registration: [
+            { q: "How do I pay for my registration?", a: "All attendees have the option to pay via credit card. Credit card payments include a 5% service fee added to the registration fee.<br><br>State, government, and non-profit attendees also have the option to pay by check or purchase order. If paying by check, please address it to:<br><br><strong>ADvancing States</strong><br>Re: 2026 ADvancing States Spring Meeting<br>241 18th St. S, Suite 403<br>Arlington, VA 22202" }
+        ],
+        health: [
+            { q: "What are the health and safety protocols?", a: "ADvancing States is committed to supporting the health and safety of all participants at the 2026 Spring Meeting. We ask that attendees monitor their health and avoid in-person participation if experiencing any signs of illness. Your cooperation helps ensure a smooth and successful event for everyone.<br><br>We also ask all attendees to follow our <a href='https://custom.cvent.com/4DC85802658B432AB1FD735BC8F5B457/files/75940000a7d647f081144208e6587610.pdf'>Code of Conduct</a>." },
+            { q: "What safety tips should I keep in mind while in Minneapolis?", a: "The well-being of attendees is always a top priority for ADvancing States staff. For safety while away from the conference hotel, we advise attendees to:<ul><li>Walk in pairs or groups whenever possible</li><li>Remove name badges when outside the conference venue</li><li>Avoid dark or isolated areas</li><li>Plan routes ahead of time</li><li>Walk with confidence and remain aware of your surroundings</li></ul>" }
+        ],
+        travel: [
+            { q: "Where is the venue located?", a: "The 2026 ADvancing States Spring Meeting will be held at the Minneapolis Marriott City Center, located at 30 South 7th Street, Minneapolis, MN 55402." },
+            { q: "What is the nearest airport?", a: "Minneapolis–Saint Paul International Airport (MSP)." },
+            { q: "How do I book my hotel room?", a: "Please check back for hotel booking information." },
+            { q: "What is the price of a hotel room?", a: "Please check back for hotel pricing information." },
+            { q: "Where can I view the hotel floor plan?", a: "<a href='#'>Click here to view the floor plan.</a>" }
+        ]
+    };
+
+    const categoryLabels = {
+        general: 'General Questions',
+        registration: 'Registration & Payment',
+        health: 'Health & Safety',
+        travel: 'Travel & Venue'
+    };
+
+    const wrapper = document.getElementById('faqWidgetWrapper');
+    const container = document.getElementById('cardContainer');
+    const scrollContainer = document.getElementById('scrollContainer');
+    const titleIndicator = document.getElementById('categoryTitle');
+    const btns = document.querySelectorAll('.category-btn');
+
+    let currentCardIndex = 0;
+    let cardElements = [];
+
+    // --- IMPROVED SCROLL STATE MANAGEMENT ---
+    // Instead of checking position on every wheel event, we maintain a "captured" state
+    let isScrollCaptured = false;
+    let isAnimating = false;
+
+    // Debounce timers for smoother behavior
+    let animationCooldown = null;
+    const ANIMATION_DURATION = 500; // matches CSS transition
+    const COOLDOWN_AFTER_ANIMATION = 100; // extra buffer after animation completes
+
+    // Delta accumulation with better handling for different input devices
+    let accumulatedDelta = 0;
+    const DELTA_THRESHOLD = 30; // lowered from 50 for better responsiveness
+    let deltaResetTimer = null;
+    const DELTA_RESET_DELAY = 200; // increased from 150ms for trackpads
+
+    // Escape velocity - how much extra scrolling needed to exit at boundaries
+    let boundaryEscapeAccumulator = 0;
+    const BOUNDARY_ESCAPE_THRESHOLD = 150; // requires sustained scrolling to exit
+
+    // Touch handling
+    let touchStartY = 0;
+    let touchDelta = 0;
+
+    function render(category) {
+        titleIndicator.textContent = categoryLabels[category];
+        container.innerHTML = '';
+        currentCardIndex = 0;
+        accumulatedDelta = 0;
+        boundaryEscapeAccumulator = 0;
+        isAnimating = false;
+        isScrollCaptured = false;
+
+        faqData[category].forEach((item, i) => {
+            const card = document.createElement('div');
+            card.className = `faq-card ${i === 0 ? 'is-focused' : ''}`;
+            card.onclick = function() {
+                if (!isAnimating) {
+                    startAnimation();
+                    forceScrollTo(i);
+                }
+            };
+            card.innerHTML = `<h3>${item.q}</h3><div>${item.a}</div>`;
+            container.appendChild(card);
+        });
+
+        cardElements = document.querySelectorAll('.faq-card');
+        if (scrollContainer) scrollContainer.scrollTop = 0;
+        setTimeout(() => forceScrollTo(0), 50);
+    }
+
+    function forceScrollTo(index) {
+        if (index < 0 || index >= cardElements.length) return;
+        currentCardIndex = index;
+        const targetCard = cardElements[index];
+        cardElements.forEach(c => c.classList.remove('is-focused'));
+        targetCard.classList.add('is-focused');
+        const containerCenter = scrollContainer.clientHeight / 2;
+        const cardCenter = targetCard.offsetTop + (targetCard.clientHeight / 2);
+        const scrollPos = cardCenter - containerCenter;
+        scrollContainer.scrollTo({ top: scrollPos, behavior: 'smooth' });
+    }
+
+    // Centralized animation state management
+    function startAnimation() {
+        isAnimating = true;
+        clearTimeout(animationCooldown);
+        animationCooldown = setTimeout(() => {
+            isAnimating = false;
+        }, ANIMATION_DURATION + COOLDOWN_AFTER_ANIMATION);
+    }
+
+    function navigateToCard(direction) {
+        const nextIndex = currentCardIndex + direction;
+        if (nextIndex < 0 || nextIndex >= cardElements.length) return false;
+        startAnimation();
+        forceScrollTo(nextIndex);
+        return true;
+    }
+
+    // Check if the widget should capture scroll events
+    // Uses a more robust check with hysteresis
+    function shouldCaptureScroll() {
+        const rect = wrapper.getBoundingClientRect();
+        const viewportHeight = window.innerHeight;
+        const viewportCenter = viewportHeight / 2;
+
+        // The widget captures scroll when:
+        // 1. The viewport center is within the widget bounds
+        // 2. OR the widget takes up most of the viewport (>60%)
+        const centerIsInWidget = rect.top <= viewportCenter && rect.bottom >= viewportCenter;
+        const widgetFillsViewport = (
+            Math.min(rect.bottom, viewportHeight) - Math.max(rect.top, 0)
+        ) / viewportHeight > 0.6;
+
+        return centerIsInWidget || widgetFillsViewport;
+    }
+
+    // Main wheel event handler - completely rewritten for reliability
+    scrollContainer.addEventListener('wheel', function(e) {
+        // Skip on mobile
+        if (window.innerWidth <= 900) return;
+
+        // Determine scroll direction
+        const direction = e.deltaY > 0 ? 1 : -1;
+        const nextIndex = currentCardIndex + direction;
+        const isAtBoundary = nextIndex < 0 || nextIndex >= cardElements.length;
+
+        // Check if we should be capturing scroll
+        const shouldCapture = shouldCaptureScroll();
+
+        // If we're not in capture zone, let scroll pass through
+        if (!shouldCapture) {
+            isScrollCaptured = false;
+            accumulatedDelta = 0;
+            boundaryEscapeAccumulator = 0;
+            return;
+        }
+
+        // We're in the capture zone - prevent default scrolling
+        e.preventDefault();
+
+        // Mark as captured
+        isScrollCaptured = true;
+
+        // If currently animating, just absorb the scroll
+        if (isAnimating) {
+            return;
+        }
+
+        // Handle boundary behavior (first/last card)
+        if (isAtBoundary) {
+            // Accumulate "escape velocity" to allow exiting the widget
+            boundaryEscapeAccumulator += Math.abs(e.deltaY);
+
+            // Reset escape accumulator after a pause in scrolling
+            clearTimeout(deltaResetTimer);
+            deltaResetTimer = setTimeout(() => {
+                boundaryEscapeAccumulator = 0;
+                accumulatedDelta = 0;
+            }, DELTA_RESET_DELAY);
+
+            // If user has scrolled enough at the boundary, release control
+            // This allows them to scroll past the widget
+            if (boundaryEscapeAccumulator >= BOUNDARY_ESCAPE_THRESHOLD) {
+                isScrollCaptured = false;
+                // Manually trigger a small scroll in the page direction
+                // to give feedback that we've released
+                window.scrollBy({
+                    top: direction * 50,
+                    behavior: 'smooth'
+                });
+                boundaryEscapeAccumulator = 0;
+            }
+            return;
+        }
+
+        // Not at boundary - accumulate delta for card navigation
+        boundaryEscapeAccumulator = 0; // reset escape accumulator
+        accumulatedDelta += Math.abs(e.deltaY);
+
+        // Reset accumulator after pause
+        clearTimeout(deltaResetTimer);
+        deltaResetTimer = setTimeout(() => {
+            accumulatedDelta = 0;
+        }, DELTA_RESET_DELAY);
+
+        // Check if we've accumulated enough to trigger navigation
+        if (accumulatedDelta >= DELTA_THRESHOLD) {
+            accumulatedDelta = 0;
+            navigateToCard(direction);
+        }
+    }, { passive: false });
+
+    // Touch handlers for mobile
+    scrollContainer.addEventListener('touchstart', function(e) {
+        touchStartY = e.touches[0].clientY;
+        touchDelta = 0;
+    }, { passive: true });
+
+    scrollContainer.addEventListener('touchmove', function(e) {
+        if (window.innerWidth > 900) return;
+        touchDelta = touchStartY - e.touches[0].clientY;
+    }, { passive: true });
+
+    scrollContainer.addEventListener('touchend', function() {
+        if (window.innerWidth > 900) return;
+        if (Math.abs(touchDelta) > 50 && !isAnimating) {
+            const direction = touchDelta > 0 ? 1 : -1;
+            navigateToCard(direction);
+        }
+        touchDelta = 0;
+    }, { passive: true });
+
+    // Keyboard navigation
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            if (shouldCaptureScroll() && !isAnimating && cardElements.length > 0) {
+                e.preventDefault();
+                const direction = e.key === 'ArrowDown' ? 1 : -1;
+                navigateToCard(direction);
+            }
+        }
+    });
+
+    // Handle window resize
+    let resizeTimer;
+    window.addEventListener('resize', function() {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function() {
+            if (window.innerWidth > 900 && cardElements.length > 0) {
+                forceScrollTo(currentCardIndex);
+            }
+        }, 100);
+    });
+
+    // Category button handlers
+    btns.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            btns.forEach(function(b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            render(btn.dataset.target);
+        });
+    });
+
+    // Initialize
+    render('general');
+})();
+</script>

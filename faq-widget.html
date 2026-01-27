@@ -1,0 +1,697 @@
+<!-- Anchor point for in-page scroll navigation (e.g., href="#faq") -->
+<div id="faq" style="position: absolute; margin-top: -90px;"></div>
+
+<style>
+    /* =============================================
+       FAQ WIDGET — Accordion Layout
+       =============================================
+       Designed for CVENT embedding. All styles are
+       scoped to .faq-wrapper to prevent conflicts
+       with the host page's existing styles.
+       ============================================= */
+
+    /* --- DESIGN TOKENS --- */
+    /* Using CSS custom properties so colors and spacing
+       can be updated in one place instead of hunting
+       through the entire stylesheet */
+    :root {
+        --faq-primary: #006273;
+        --faq-bg: #ffffff;
+        --faq-sidebar-bg: #f9fafb;
+        --faq-text-heading: #1a202c;
+        --faq-text-body: #404041;
+        --faq-text-muted: #6b7280;
+        --faq-border: #e2e8f0;
+        --faq-border-active: #006273;
+        --faq-accent: #318332;
+        --faq-shadow: rgba(0, 98, 115, 0.08);
+    }
+
+    /* --- WRAPPER (CVENT BREAKOUT) --- */
+    /* CVENT wraps content in a constrained container.
+       This "breakout" pattern forces our widget to
+       span the full viewport width regardless of
+       the parent container's max-width. The !important
+       flags are necessary to override CVENT's inline styles. */
+    .faq-wrapper {
+        display: block;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background-color: var(--faq-bg);
+        width: 100vw !important;
+        position: relative !important;
+        left: 50% !important;
+        right: 50% !important;
+        margin-left: -50vw !important;
+        margin-right: -50vw !important;
+        max-width: none !important;
+        box-sizing: border-box !important;
+    }
+
+    /* Box-sizing reset scoped to our widget only */
+    .faq-wrapper *,
+    .faq-wrapper *::before,
+    .faq-wrapper *::after {
+        box-sizing: border-box;
+    }
+
+    /* Desktop: two-column grid layout */
+    @media (min-width: 901px) {
+        .faq-wrapper {
+            display: grid;
+            grid-template-columns: minmax(280px, 340px) 1fr;
+        }
+    }
+
+    /* =============================================
+       SIDEBAR
+       ============================================= */
+    .faq-sidebar {
+        padding: 2.5rem 1.5rem;
+        background-color: var(--faq-sidebar-bg);
+    }
+
+    @media (min-width: 901px) {
+        .faq-sidebar {
+            padding: 6rem 2.5rem 3rem;
+            /* Sticky sidebar stays visible while user
+               scrolls through FAQ content on the right */
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+    }
+
+    /* --- FAQ HEADING --- */
+    .faq-header__title {
+        font-size: clamp(2rem, 5vw, 3rem);
+        font-weight: 800;
+        margin: 0 0 0.75rem 0;
+        color: var(--faq-text-heading);
+        line-height: 1;
+        letter-spacing: -0.5px;
+    }
+
+    .faq-header__subtitle {
+        font-size: 0.9375rem;
+        color: var(--faq-text-muted);
+        line-height: 1.6;
+        margin: 0 0 2.5rem 0;
+    }
+
+    /* =============================================
+       CATEGORY NAVIGATION BUTTONS
+       ============================================= */
+    /* Using a plain list for semantic structure.
+       Each button acts as a filter/tab to show
+       the corresponding FAQ category. */
+    .faq-nav {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .faq-nav__item {
+        margin: 0;
+        padding: 0;
+    }
+
+    .faq-nav__btn {
+        width: 100%;
+        text-align: left;
+        padding: 1rem 1.25rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border: none;
+        border-bottom: 1px solid var(--faq-border);
+        background: transparent;
+        color: var(--faq-text-body);
+        cursor: pointer;
+        transition: background 0.25s ease, color 0.25s ease, border-radius 0.25s ease;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-family: inherit;
+        gap: 0.5rem;
+    }
+
+    /* Top border on the first button so the list
+       looks evenly framed */
+    .faq-nav__item:first-child .faq-nav__btn {
+        border-top: 1px solid var(--faq-border);
+    }
+
+    .faq-nav__btn:hover {
+        background: rgba(0, 98, 115, 0.05);
+        color: var(--faq-primary);
+    }
+
+    /* Focus-visible provides keyboard users a clear
+       focus ring without showing it on mouse clicks */
+    .faq-nav__btn:focus-visible {
+        outline: 2px solid var(--faq-primary);
+        outline-offset: -2px;
+        border-radius: 6px;
+    }
+
+    /* Active category button matches the reference:
+       teal background, white text, rounded, with arrow */
+    .faq-nav__btn.is-active {
+        background: var(--faq-primary);
+        color: #ffffff;
+        border-color: var(--faq-primary);
+        border-radius: 6px;
+        margin: 2px 0;
+    }
+
+    /* When the active button is followed by another,
+       hide the doubled border */
+    .faq-nav__btn.is-active + .faq-nav__item .faq-nav__btn,
+    .faq-nav__item:has(.faq-nav__btn.is-active) + .faq-nav__item .faq-nav__btn {
+        border-top: none;
+    }
+
+    .faq-nav__arrow {
+        width: 1.125rem;
+        height: 1.125rem;
+        fill: currentColor;
+        flex-shrink: 0;
+    }
+
+    /* =============================================
+       CONTENT AREA (RIGHT SIDE)
+       ============================================= */
+    .faq-content {
+        padding: 2rem 1.25rem;
+    }
+
+    @media (min-width: 901px) {
+        .faq-content {
+            padding: 6rem 3rem 3rem;
+            /* Allows the right column to scroll
+               independently from the sticky sidebar */
+            max-height: 100vh;
+            overflow-y: auto;
+        }
+    }
+
+    /* =============================================
+       ACCORDION
+       ============================================= */
+    /* Using BEM naming: faq-accordion (block),
+       __item / __trigger / __panel (elements),
+       .is-open (state modifier) */
+    .faq-accordion {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        max-width: 800px;
+    }
+
+    /* --- ACCORDION ITEM (CARD) --- */
+    .faq-accordion__item {
+        border: 1px solid var(--faq-border);
+        border-radius: 0.75rem;
+        overflow: hidden;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        background: var(--faq-bg);
+    }
+
+    /* Open items get the teal border and subtle shadow
+       matching the highlighted card in the reference image */
+    .faq-accordion__item.is-open {
+        border-color: var(--faq-border-active);
+        box-shadow: 0 4px 20px var(--faq-shadow);
+    }
+
+    /* --- ACCORDION TRIGGER (QUESTION BUTTON) --- */
+    /* Using a <button> element for accessibility:
+       - Natively focusable and keyboard-operable
+       - Screen readers announce it as interactive
+       - aria-expanded tells users the current state */
+    .faq-accordion__trigger {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.25rem 1.5rem;
+        font-size: 1rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        color: var(--faq-text-heading);
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        text-align: left;
+        font-family: inherit;
+        line-height: 1.4;
+        gap: 1rem;
+    }
+
+    .faq-accordion__trigger:hover {
+        color: var(--faq-primary);
+    }
+
+    .faq-accordion__trigger:focus-visible {
+        outline: 2px solid var(--faq-primary);
+        outline-offset: -2px;
+        border-radius: 0.5rem;
+    }
+
+    /* --- CHEVRON ICON --- */
+    .faq-accordion__chevron {
+        width: 1.25rem;
+        height: 1.25rem;
+        flex-shrink: 0;
+        transition: transform 0.3s ease;
+        fill: var(--faq-text-muted);
+    }
+
+    /* Rotates the chevron 90 degrees when the item
+       is open, giving a clear visual indicator */
+    .faq-accordion__item.is-open .faq-accordion__chevron {
+        transform: rotate(90deg);
+        fill: var(--faq-primary);
+    }
+
+    /* --- ACCORDION PANEL (ANSWER) --- */
+    /* max-height animation creates a smooth slide effect.
+       We set the exact pixel value via JS so the
+       transition knows what to animate to. */
+    .faq-accordion__panel {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.35s ease;
+    }
+
+    /* Inner wrapper adds padding without affecting
+       the max-height calculation */
+    .faq-accordion__body {
+        padding: 0 1.5rem 1.5rem;
+        color: var(--faq-text-body);
+        font-size: 1rem;
+        line-height: 1.7;
+    }
+
+    /* --- LINKS INSIDE ANSWERS --- */
+    .faq-accordion__body a {
+        color: var(--faq-accent);
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .faq-accordion__body a:hover {
+        text-decoration: underline;
+    }
+
+    .faq-accordion__body a:focus-visible {
+        outline: 2px solid var(--faq-accent);
+        outline-offset: 2px;
+        border-radius: 2px;
+    }
+
+    /* --- LISTS INSIDE ANSWERS --- */
+    .faq-accordion__body ul {
+        margin-top: 0.625rem;
+        padding-left: 1.25rem;
+    }
+
+    .faq-accordion__body li {
+        margin-bottom: 0.5rem;
+    }
+
+    /* =============================================
+       MOBILE OVERRIDES
+       ============================================= */
+    @media (max-width: 900px) {
+        .faq-wrapper {
+            width: 100% !important;
+            left: 0 !important;
+            right: 0 !important;
+            margin-left: 0 !important;
+            margin-right: 0 !important;
+        }
+
+        .faq-sidebar {
+            padding: 2rem 5%;
+        }
+
+        .faq-content {
+            padding: 1.5rem 5%;
+        }
+
+        .faq-accordion__trigger {
+            font-size: 0.9375rem;
+            padding: 1rem 1.25rem;
+        }
+
+        .faq-accordion__body {
+            padding: 0 1.25rem 1.25rem;
+            font-size: 0.9375rem;
+        }
+    }
+
+    /* Small phones */
+    @media (max-width: 400px) {
+        .faq-header__title {
+            font-size: 1.75rem;
+        }
+
+        .faq-nav__btn {
+            font-size: 0.8125rem;
+            padding: 0.875rem 1rem;
+        }
+    }
+</style>
+
+<div class="faq-wrapper">
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="faq-sidebar">
+        <header class="faq-header">
+            <h2 class="faq-header__title">FAQ</h2>
+            <p class="faq-header__subtitle">Everything you need to know about the meeting, from accessibility to logistics.</p>
+        </header>
+
+        <!-- Category navigation. aria-label helps screen readers
+             identify this as a distinct navigation region -->
+        <nav aria-label="FAQ categories">
+            <ul class="faq-nav" id="faqNav">
+                <li class="faq-nav__item">
+                    <button class="faq-nav__btn is-active"
+                            data-category="about"
+                            aria-pressed="true">
+                        About the Meeting
+                        <svg class="faq-nav__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+                    </button>
+                </li>
+                <li class="faq-nav__item">
+                    <button class="faq-nav__btn"
+                            data-category="meals"
+                            aria-pressed="false">
+                        Meals &amp; Dining
+                        <svg class="faq-nav__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+                    </button>
+                </li>
+                <li class="faq-nav__item">
+                    <button class="faq-nav__btn"
+                            data-category="registration"
+                            aria-pressed="false">
+                        Registration &amp; Logistics
+                        <svg class="faq-nav__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+                    </button>
+                </li>
+                <li class="faq-nav__item">
+                    <button class="faq-nav__btn"
+                            data-category="health"
+                            aria-pressed="false">
+                        Health &amp; Safety
+                        <svg class="faq-nav__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+                    </button>
+                </li>
+                <li class="faq-nav__item">
+                    <button class="faq-nav__btn"
+                            data-category="travel"
+                            aria-pressed="false">
+                        Travel &amp; Venue
+                        <svg class="faq-nav__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+                    </button>
+                </li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- ===== CONTENT AREA ===== -->
+    <main class="faq-content" id="faqContent" aria-live="polite">
+        <div class="faq-accordion" id="faqAccordion">
+            <!-- Accordion items are generated by JavaScript below -->
+        </div>
+    </main>
+</div>
+
+<script>
+(function() {
+    'use strict';
+
+    /* =============================================
+       FAQ DATA
+       =============================================
+       The old "General Questions" category (9 items) has
+       been split into three smaller groups so no single
+       category overwhelms the user:
+       - About the Meeting (4 items)
+       - Meals & Dining (3 items)
+       - Registration & Logistics (3 items)
+       ============================================= */
+    const FAQ_DATA = {
+        about: [
+            {
+                q: "What is the Spring Membership Meeting?",
+                a: "The Spring Meeting is an opportunity for you to engage with state aging and disabilities directors, Medicaid LTSS directors, federal officials, and other key service delivery partners who will share promising practices, present unique program ideas, and participate in problem-solving sessions with peer state agencies. Your participation in this robust meeting is invaluable to help other states develop their work in the upcoming year."
+            },
+            {
+                q: "Who should attend and why?",
+                a: "ADvancing States members and partnering sponsors are encouraged to attend."
+            },
+            {
+                q: "What if I am not able to attend in-person?",
+                a: "Please reach out to <a href='mailto:info@advancingstates.org'>info@advancingstates.org</a> for assistance."
+            },
+            {
+                q: "What is the recommended dress code?",
+                a: "We suggest business casual attire."
+            }
+        ],
+        meals: [
+            {
+                q: "Are meals included?",
+                a: "Yes! Conference meals include:<ul><li><strong>Monday, April 27:</strong> Lunch at the conference venue; dinner off-site</li><li><strong>Tuesday, April 28:</strong> Breakfast and lunch at the hotel; dinner off-site</li><li><strong>Wednesday, April 29:</strong> Breakfast and lunch at the hotel</li></ul>"
+            },
+            {
+                q: "How can I indicate dietary restrictions or request special meal accommodations?",
+                a: "Vegetarian and vegan options will be provided at all conference meals; however, quantities will be limited. To ensure we can accommodate your dietary needs, please indicate any restrictions on your registration form. For questions or additional support, contact <a href='mailto:info@advancingstates.org'>info@advancingstates.org</a>."
+            },
+            {
+                q: "I requested a special meal. Who should I see about this?",
+                a: "Please visit the registration help desk at the Minneapolis Marriott City Center, and one of our staff members will be happy to assist."
+            }
+        ],
+        registration: [
+            {
+                q: "How do I pay for my registration?",
+                a: "All attendees have the option to pay via credit card. Credit card payments include a 5% service fee added to the registration fee.<br><br>State, government, and non-profit attendees also have the option to pay by check or purchase order. If paying by check, please address it to:<br><br><strong>ADvancing States</strong><br>Re: 2026 ADvancing States Spring Meeting<br>241 18th St. S, Suite 403<br>Arlington, VA 22202"
+            },
+            {
+                q: "Will I be able to select or register for sessions?",
+                a: "All sessions are open to registered attendees unless otherwise noted in the agenda; no advance registration for specific sessions is required."
+            },
+            {
+                q: "I am a speaker with questions about my presentation. Who should I talk to?",
+                a: "Please visit the registration help desk at the Minneapolis Marriott City Center, and one of our staff members will be able to assist."
+            }
+        ],
+        health: [
+            {
+                q: "What are the health and safety protocols?",
+                a: "ADvancing States is committed to supporting the health and safety of all participants at the 2026 Spring Meeting. We ask that attendees monitor their health and avoid in-person participation if experiencing any signs of illness. Your cooperation helps ensure a smooth and successful event for everyone.<br><br>We also ask all attendees to follow our <a href='#'>Code of Conduct</a>."
+            },
+            {
+                q: "What safety tips should I keep in mind while in Minneapolis?",
+                a: "The well-being of attendees is always a top priority for ADvancing States staff. For safety while away from the conference hotel, we advise attendees to:<ul><li>Walk in pairs or groups whenever possible</li><li>Remove name badges when outside the conference venue</li><li>Avoid dark or isolated areas</li><li>Plan routes ahead of time</li><li>Walk with confidence and remain aware of your surroundings</li></ul>"
+            }
+        ],
+        travel: [
+            {
+                q: "Where is the venue located?",
+                a: "The 2026 ADvancing States Spring Meeting will be held at the Minneapolis Marriott City Center, located at 30 South 7th Street, Minneapolis, MN 55402."
+            },
+            {
+                q: "What is the nearest airport?",
+                a: "Minneapolis\u2013Saint Paul International Airport (MSP)."
+            },
+            {
+                q: "How do I book my hotel room?",
+                a: "Please check back for hotel booking information."
+            },
+            {
+                q: "What is the price of a hotel room?",
+                a: "Please check back for hotel pricing information."
+            },
+            {
+                q: "Where can I view the hotel floor plan?",
+                a: "<a href='#'>Click here to view the floor plan.</a>"
+            }
+        ]
+    };
+
+    /* =============================================
+       DOM REFERENCES
+       ============================================= */
+    const accordion = document.getElementById('faqAccordion');
+    const contentArea = document.getElementById('faqContent');
+    const navButtons = document.querySelectorAll('.faq-nav__btn');
+
+    /* Guard against missing DOM elements. This prevents
+       a crash if the HTML structure changes or the script
+       loads before the DOM is ready. */
+    if (!accordion || !contentArea) {
+        return;
+    }
+
+    /* =============================================
+       RENDER CATEGORY
+       =============================================
+       Builds accordion items for the selected category.
+       Opens the first item by default so the user
+       immediately sees content (matching the reference
+       image where the first card is highlighted). */
+    function renderCategory(category) {
+        const items = FAQ_DATA[category];
+        if (!items) {
+            return;
+        }
+
+        /* Clear existing accordion items */
+        accordion.innerHTML = '';
+
+        items.forEach(function(item, index) {
+            /* Each accordion item needs a unique ID so
+               aria-controls can link the trigger to its panel */
+            const itemId = category + '-' + index;
+
+            /* --- Build the accordion item --- */
+            const wrapper = document.createElement('div');
+            wrapper.className = 'faq-accordion__item';
+
+            /* --- Trigger button (the question) --- */
+            const trigger = document.createElement('button');
+            trigger.className = 'faq-accordion__trigger';
+            trigger.setAttribute('aria-expanded', 'false');
+            trigger.setAttribute('aria-controls', 'panel-' + itemId);
+            trigger.setAttribute('id', 'trigger-' + itemId);
+
+            /* Question text */
+            const questionText = document.createElement('span');
+            questionText.textContent = item.q;
+
+            /* Chevron icon — aria-hidden because it's
+               purely decorative (the aria-expanded attribute
+               on the button conveys the state to screen readers) */
+            const chevron = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            chevron.setAttribute('class', 'faq-accordion__chevron');
+            chevron.setAttribute('viewBox', '0 0 24 24');
+            chevron.setAttribute('aria-hidden', 'true');
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', 'M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z');
+            chevron.appendChild(path);
+
+            trigger.appendChild(questionText);
+            trigger.appendChild(chevron);
+
+            /* --- Panel (the answer) --- */
+            const panel = document.createElement('div');
+            panel.className = 'faq-accordion__panel';
+            panel.setAttribute('id', 'panel-' + itemId);
+            panel.setAttribute('role', 'region');
+            panel.setAttribute('aria-labelledby', 'trigger-' + itemId);
+
+            const body = document.createElement('div');
+            body.className = 'faq-accordion__body';
+
+            /* innerHTML is safe here because the content comes
+               from our hardcoded FAQ_DATA object, not from user
+               input. The answers contain intentional HTML markup
+               (links, lists, bold text) that must render as HTML. */
+            body.innerHTML = item.a;
+
+            panel.appendChild(body);
+
+            /* --- Assemble and attach --- */
+            wrapper.appendChild(trigger);
+            wrapper.appendChild(panel);
+            accordion.appendChild(wrapper);
+
+            /* --- Click handler --- */
+            trigger.addEventListener('click', function() {
+                toggleItem(wrapper, trigger, panel);
+            });
+        });
+
+        /* Open the first item by default so the user
+           sees content immediately */
+        const firstItem = accordion.querySelector('.faq-accordion__item');
+        if (firstItem) {
+            const firstTrigger = firstItem.querySelector('.faq-accordion__trigger');
+            const firstPanel = firstItem.querySelector('.faq-accordion__panel');
+            if (firstTrigger && firstPanel) {
+                openItem(firstItem, firstTrigger, firstPanel);
+            }
+        }
+
+        /* Scroll the content area back to the top
+           when switching categories */
+        contentArea.scrollTop = 0;
+    }
+
+    /* =============================================
+       ACCORDION TOGGLE LOGIC
+       ============================================= */
+
+    /* Opens a single accordion item */
+    function openItem(item, trigger, panel) {
+        item.classList.add('is-open');
+        trigger.setAttribute('aria-expanded', 'true');
+        /* Setting max-height to the content's natural height
+           allows CSS transition to animate the expansion */
+        panel.style.maxHeight = panel.scrollHeight + 'px';
+    }
+
+    /* Closes a single accordion item */
+    function closeItem(item, trigger, panel) {
+        item.classList.remove('is-open');
+        trigger.setAttribute('aria-expanded', 'false');
+        panel.style.maxHeight = '0';
+    }
+
+    /* Toggles an accordion item open/closed.
+       Multiple items can be open simultaneously so
+       users can compare answers side by side. */
+    function toggleItem(item, trigger, panel) {
+        const isOpen = item.classList.contains('is-open');
+
+        if (isOpen) {
+            closeItem(item, trigger, panel);
+        } else {
+            openItem(item, trigger, panel);
+        }
+    }
+
+    /* =============================================
+       CATEGORY NAVIGATION
+       ============================================= */
+    navButtons.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            /* Update active state on all nav buttons */
+            navButtons.forEach(function(b) {
+                b.classList.remove('is-active');
+                b.setAttribute('aria-pressed', 'false');
+            });
+            btn.classList.add('is-active');
+            btn.setAttribute('aria-pressed', 'true');
+
+            /* Render the selected category */
+            renderCategory(btn.dataset.category);
+        });
+    });
+
+    /* =============================================
+       INITIAL RENDER
+       ============================================= */
+    renderCategory('about');
+
+})();
+</script>
